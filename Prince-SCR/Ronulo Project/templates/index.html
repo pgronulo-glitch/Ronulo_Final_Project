@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Job Application System</title>
+<style>
+body{
+    font-family: Arial;
+    background: linear-gradient(135deg, #2c3e50, #4ca1af);
+    display:flex;
+    justify-content:center;
+}
+
+.container{
+    background:white;
+    width:900px;
+    padding:30px;
+    margin-top:40px;
+    border-radius:10px;
+}
+
+nav{
+    text-align:center;
+    margin-bottom:20px;
+}
+
+form{
+    display:inline;
+}
+
+button{
+    padding:10px 20px;
+    background:#2c3e50;
+    color:white;
+    border:none;
+    cursor:pointer;
+    border-radius:20px;
+    margin:3px;
+    transition:0.3s;
+}
+
+button:hover{
+    background:#1a252f;
+}
+
+.form-box{
+    background:#f2f2f2;
+    padding:20px;
+    border-radius:8px;
+    margin-bottom:20px;
+}
+
+input,textarea{
+    padding:10px;
+    margin:5px;
+    width:250px;
+    border-radius:6px;
+    border:1px solid #ccc;
+}
+
+textarea{
+    width:90%;
+    height:70px;
+}
+
+table{
+    width:100%;
+    border-collapse:collapse;
+    margin-top:20px;
+}
+
+th{
+    background:#2c3e50;
+    color:white;
+    padding:10px;
+}
+
+td{
+    border:1px solid #ccc;
+    padding:8px;
+}
+
+.success{color:green;}
+.error{color:red;}
+
+.flash-message {
+    animation: fadeout 3s forwards;
+}
+
+@keyframes fadeout {
+    0% {opacity:1;}
+    70% {opacity:1;}
+    100% {opacity:0;}
+}
+
+footer{
+    text-align:center;
+    margin-top:30px;
+    font-style:italic;
+}
+</style>
+</head>
+<body>
+
+<div class="container">
+<h1>Job Application System</h1>
+
+<nav>
+{% if page == 'admin' %}
+<form action="/logout"><button>Logout</button></form>
+
+{% elif page == 'register' %}
+<form action="/applicant_login_page"><button>Applicant Login</button></form>
+<form action="/admin_login_page"><button>Admin Login</button></form>
+
+{% else %}
+<form action="/"><button>Home</button></form>
+{% endif %}
+</nav>
+
+{% with messages = get_flashed_messages(with_categories=true) %}
+{% for category,message in messages %}
+<p class="{{category}} flash-message">{{message}}</p>
+{% endfor %}
+{% endwith %}
+
+{% if page == "register" %}
+<div class="form-box">
+<h2>Applicant Registration</h2>
+<form action="/register" method="POST">
+<input name="username" placeholder="Username">
+<input type="password" name="password" placeholder="Password"><br>
+<input name="name" placeholder="Full Name">
+<input name="age" placeholder="Age"><br>
+<input name="address" placeholder="Address"><br>
+<textarea name="qualifications" placeholder="Qualifications"></textarea><br>
+<button type="submit">Submit Application</button>
+</form>
+</div>
+{% endif %}
+
+{% if page == "applicant_login" %}
+<div class="form-box">
+<h2>Applicant Login</h2>
+<form action="/applicant_login" method="POST">
+<input name="username" placeholder="Username">
+<input type="password" name="password" placeholder="Password"><br>
+<button type="submit">Login</button>
+</form>
+</div>
+{% endif %}
+
+{% if page == "admin_login" %}
+<div class="form-box">
+<h2>Admin Login</h2>
+<form action="/admin_login" method="POST">
+<input name="username" placeholder="Admin Username">
+<input type="password" name="password" placeholder="Admin Password"><br>
+<button type="submit">Login</button>
+</form>
+</div>
+{% endif %}
+
+{% if page == "applicant_dashboard" %}
+<h2>Your Application</h2>
+<p><strong>Name:</strong> {{application.name}}</p>
+<p><strong>Age:</strong> {{application.age}}</p>
+<p><strong>Address:</strong> {{application.address}}</p>
+<p><strong>Qualifications:</strong> {{application.qualifications}}</p>
+
+<form action="/applicant_edit/{{username}}">
+<button>Edit</button>
+</form>
+{% endif %}
+
+{% if page == "applicant_edit" %}
+<h2>Edit Application</h2>
+<form action="/applicant_update/{{username}}" method="POST">
+<input name="name" value="{{application.name}}">
+<input name="age" value="{{application.age}}"><br>
+<input name="address" value="{{application.address}}"><br>
+<textarea name="qualifications">{{application.qualifications}}</textarea><br>
+<button type="submit">Update</button>
+</form>
+
+<form action="/applicant_dashboard/{{username}}">
+<button>Cancel</button>
+</form>
+{% endif %}
+
+{% if page == "admin" %}
+<h2>All Applications</h2>
+<table>
+<tr>
+<th>Username</th>
+<th>Password</th>
+<th>Name</th>
+<th>Age</th>
+<th>Address</th>
+<th>Qualifications</th>
+<th>Actions</th>
+</tr>
+
+{% for username,app in applications.items() %}
+<tr>
+<td>{{username}}</td>
+<td>{{app.password}}</td>
+<td>{{app.name}}</td>
+<td>{{app.age}}</td>
+<td>{{app.address}}</td>
+<td>{{app.qualifications}}</td>
+<td>
+
+<form action="/edit/{{username}}">
+<button>Edit</button>
+</form>
+
+<form action="/delete/{{username}}">
+<button onclick="return confirm('Are you sure?')">Delete</button>
+</form>
+
+</td>
+</tr>
+{% endfor %}
+</table>
+{% endif %}
+
+{% if page == "edit" %}
+<h2>Edit (Admin)</h2>
+<form action="/admin_update/{{username}}" method="POST">
+<input name="name" value="{{application.name}}">
+<input name="age" value="{{application.age}}"><br>
+<input name="address" value="{{application.address}}"><br>
+<textarea name="qualifications">{{application.qualifications}}</textarea><br>
+<button type="submit">Update</button>
+</form>
+
+<form action="/admin_dashboard">
+<button>Cancel</button>
+</form>
+{% endif %}
+
+<footer>by Prince.Aura</footer>
+</div>
+
+</body>
+</html>
